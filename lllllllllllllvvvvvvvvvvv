@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Happy Birthday</title>
+</head>
+
+<body style="background:black; text-align:center; color:white;">
+
+<h1 id="message"></h1>
+
+<button onclick="blowCandles()" style="padding:10px; font-size:16px;">
+  Blow Candles 💨
+</button>
+
+<br><br>
+
+<canvas id="canvas" width="500" height="400"></canvas>
+
+<audio autoplay loop>
+  <source src="happy-birthday-song.mp3" type="audio/mp3">
+</audio>
+
+<script>
+
+// name
+let name = "Lina";
+document.getElementById("message").innerText =
+  "Happy Birthday " + name + "!";
+
+// canvas
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+
+// candles positions
+let candleX = [190, 215, 240, 265, 290];
+
+// 🎉 confetti
+let confetti = [];
+for (let i = 0; i < 100; i++) {
+  confetti.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    size: Math.random() * 5 + 2,
+    speed: Math.random() * 3 + 1,
+    color: ["red","yellow","blue","green","orange","purple"][Math.floor(Math.random()*6)]
+  });
+}
+
+// 🔥 candle state
+let blown = false;
+
+// button function
+function blowCandles() {
+  blown = true;
+}
+
+// animation
+function draw() {
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // confetti (draw first - in background)
+  for (let i = 0; i < confetti.length; i++) {
+    let c = confetti[i];
+    ctx.fillStyle = c.color;
+    ctx.fillRect(c.x, c.y, c.size, c.size);
+    c.y += c.speed;
+
+    if (c.y > canvas.height) {
+      c.y = 0;
+      c.x = Math.random() * canvas.width;
+    }
+  }
+
+  // cake (draw second)
+  ctx.fillStyle = "white";
+  ctx.fillRect(180, 220, 140, 80);
+
+  // candles (draw last - on top)
+  let colors = ["red", "blue", "yellow", "green", "purple"];
+
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = colors[i];
+    ctx.fillRect(candleX[i], 180, 10, 40);
+
+    if (!blown) {
+      // 🔥 flame
+      let flicker = Math.random() * 10;
+
+      ctx.beginPath();
+      ctx.fillStyle = "orange";
+      ctx.ellipse(
+        candleX[i] + 5,
+        170 - flicker,
+        5,
+        10 + flicker,
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+
+    } else {
+      // 💨 smoke
+      ctx.beginPath();
+      ctx.fillStyle = "gray";
+      ctx.arc(
+        candleX[i] + 5,
+        170 - Math.random()*10,
+        6,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+  }
+
+  requestAnimationFrame(draw);
+}
+
+// start
+draw();
+
+</script>
+
+</body>
+</html>
